@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="nexusは20〜30代限定のカフェ交流会。気軽に話せる、自然な出会いの場を大阪で開催しています。">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>nexus | 20〜30代限定 カフェ交流会</title>
+  <style>
+    :root {
+      --ink:#252923; --muted:#72766e; --paper:#f7f5f0; --white:#fff;
+      --green:#536b58; --green-dark:#344a3b; --line:#e6e3db; --sand:#e9e4d9;
+      --serif: Georgia, "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans JP", sans-serif;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--sans); line-height:1.75; }
+    a { color:inherit; text-decoration:none; }
+    .wrap { width:min(1080px, calc(100% - 40px)); margin:auto; }
+    header { position:absolute; z-index:5; inset:0 0 auto; color:#fff; }
+    .nav { height:78px; display:flex; align-items:center; justify-content:space-between; }
+    .logo { font-family:var(--serif); font-size:27px; letter-spacing:.16em; }
+    .nav a:last-child { border:1px solid #ffffffa8; padding:9px 19px; font-size:12px; letter-spacing:.08em; }
+    .hero {
+      min-height:640px; display:flex; align-items:center; color:#fff; position:relative; overflow:hidden;
+      background:linear-gradient(90deg,rgba(18,28,21,.74),rgba(18,28,21,.23)),
+      linear-gradient(135deg,#45564b 0%,#8c927f 48%,#c3b9a4 100%);
+    }
+    .hero:after { content:""; position:absolute; inset:0; opacity:.18; background:
+      radial-gradient(ellipse at 75% 35%,#f2e8d4 0,transparent 33%),
+      linear-gradient(120deg,transparent 35%,#18251d 100%); }
+    .hero-inner { position:relative; z-index:1; padding:140px 0 85px; }
+    .eyebrow { font-size:11px; letter-spacing:.25em; text-transform:uppercase; opacity:.86; }
+    h1 { font-family:var(--serif); font-weight:400; font-size:clamp(42px,7vw,76px); line-height:1.28; letter-spacing:.04em; margin:23px 0 20px; }
+    .hero p { max-width:540px; font-size:15px; color:#f3f1eb; }
+    .hero-cta { display:inline-flex; margin-top:26px; padding:14px 27px; background:#f7f5f0; color:var(--green-dark); font-size:13px; letter-spacing:.1em; }
+    .metrics { display:grid; grid-template-columns:1fr 1fr; background:#fff; box-shadow:0 12px 35px #2529230a; }
+    .metric { padding:28px 20px; text-align:center; }
+    .metric + .metric { border-left:1px solid var(--line); }
+    .metric small { display:block; color:var(--muted); font-size:11px; letter-spacing:.13em; }
+    .metric strong { display:block; margin-top:4px; color:var(--green-dark); font-family:var(--serif); font-size:30px; font-weight:400; letter-spacing:.04em; }
+    section { padding:92px 0; }
+    .section-label { color:var(--green); font-size:11px; letter-spacing:.2em; text-transform:uppercase; }
+    h2 { font-family:var(--serif); font-weight:400; font-size:clamp(29px,4vw,42px); line-height:1.4; margin:12px 0 18px; }
+    .lead { color:var(--muted); max-width:650px; font-size:14px; }
+    .intro { display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center; }
+    .intro-visual { min-height:330px; background:linear-gradient(145deg,#d5cbb9,#879382); position:relative; overflow:hidden; }
+    .intro-visual:before,.intro-visual:after { content:""; position:absolute; border-radius:50%; background:#f7f5f0aa; }
+    .intro-visual:before { width:240px;height:240px;right:-30px;top:35px; }
+    .intro-visual:after { width:180px;height:180px;left:35px;bottom:-50px;background:#344a3b55; }
+    .features { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:38px; }
+    .feature { background:#fff; padding:28px 25px; border:1px solid var(--line); }
+    .feature-no { font-family:var(--serif); color:#9aa394; font-size:25px; }
+    .feature h3 { font-size:16px; font-weight:500; margin:10px 0 8px; }
+    .feature p { color:var(--muted); font-size:13px; margin:0; }
+    .schedule { background:#eeece5; }
+    .schedule-head { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:30px; }
+    .schedule-note { color:var(--muted); font-size:12px; }
+    .events { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .event { background:#fff; border:1px solid var(--line); padding:20px 22px; display:grid; grid-template-columns:82px 1fr auto; gap:16px; align-items:center; }
+    .event-date { text-align:center; border-right:1px solid var(--line); padding-right:15px; }
+    .event-date b { display:block; font-family:var(--serif); font-size:30px; line-height:1.1; font-weight:400; }
+    .event-date span { color:var(--muted); font-size:11px; }
+    .event-info strong { display:block; font-size:14px; font-weight:500; }
+    .event-info small { color:var(--muted); font-size:11px; }
+    .event button { border:0; background:var(--green); color:#fff; padding:11px 14px; cursor:pointer; font:inherit; font-size:11px; white-space:nowrap; }
+    .event button:disabled { background:#b8b9b1; cursor:not-allowed; }
+    .event-count { display:block; color:var(--green); font-size:11px; margin-top:3px; }
+    .details { display:grid; grid-template-columns:1fr 1fr; gap:50px; }
+    .detail-list { border-top:1px solid var(--line); }
+    .detail-row { display:grid; grid-template-columns:120px 1fr; padding:17px 0; border-bottom:1px solid var(--line); font-size:13px; }
+    .detail-row dt { color:var(--muted); }
+    .detail-row dd { margin:0; }
+    .cta { background:var(--green-dark); color:#fff; text-align:center; padding:80px 20px; }
+    .cta h2 { margin-top:10px; }
+    .cta p { color:#e2e7df; font-size:13px; }
+    .cta a { display:inline-block; margin-top:20px; background:#f7f5f0; color:var(--green-dark); padding:14px 32px; font-size:12px; letter-spacing:.1em; }
+    footer { padding:30px 0; color:var(--muted); font-size:11px; }
+    footer .wrap { display:flex; justify-content:space-between; align-items:center; }
+    @media (max-width:700px) {
+      .wrap { width:min(100% - 32px, 540px); }
+      .nav { height:66px; }
+      .hero { min-height:570px; }
+      .hero-inner { padding:125px 0 70px; }
+      section { padding:68px 0; }
+      .intro,.details { grid-template-columns:1fr; gap:28px; }
+      .intro-visual { min-height:220px; }
+      .features { grid-template-columns:1fr; gap:10px; }
+      .feature { padding:22px; }
+      .schedule-head { display:block; }
+      .events { grid-template-columns:1fr; }
+      .event { grid-template-columns:65px 1fr; gap:12px; padding:16px; }
+      .event-date { padding-right:10px; }
+      .event button { grid-column:2; width:100%; }
+      .metric { padding:22px 10px; }
+      .metric strong { font-size:26px; }
+      footer .wrap { display:block; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="#">nexus</a>
+      <a href="#schedule">開催日程・申込</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="eyebrow">Cafe gathering for your generation</div>
+        <h1>いつもの毎日に、<br>新しいつながりを。</h1>
+        <p>まわりは同世代。気軽に話せる、自然な出会いの場。<br>nexusは20〜30代限定のカフェ交流会です。</p>
+        <a class="hero-cta" href="#schedule">開催日程を見る　→</a>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="metrics">
+        <div class="metric"><small>AVERAGE PARTICIPANTS</small><strong>6名以上</strong><small>平均参加</small></div>
+        <div class="metric"><small>GENDER BALANCE</small><strong>1 : 1</strong><small>男女比</small></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap intro">
+        <div>
+          <div class="section-label">About nexus</div>
+          <h2>気負わず話せる、<br>ちょうどいい交流の場。</h2>
+          <p class="lead">新しい友人や価値観との出会いは、日常を少し豊かにしてくれるもの。nexusでは、同世代が集まる少人数のカフェ会を定期開催しています。初参加やお一人での参加も歓迎です。</p>
+        </div>
+        <div class="intro-visual" aria-label="落ち着いたカフェをイメージしたビジュアル"></div>
+      </div>
+    </section>
+
+    <section style="background:#fff">
+      <div class="wrap">
+        <div class="section-label">Why nexus</div>
+        <h2>nexusが選ばれる理由</h2>
+        <div class="features">
+          <article class="feature"><div class="feature-no">01</div><h3>20〜30代限定</h3><p>同世代が集まるから、共通の話題も見つけやすく、自然に会話が広がります。</p></article>
+          <article class="feature"><div class="feature-no">02</div><h3>少人数で話しやすい</h3><p>一人ひとりと落ち着いて話せる、ほどよい規模感を大切にしています。</p></article>
+          <article class="feature"><div class="feature-no">03</div><h3>初参加・一人参加も歓迎</h3><p>気軽に参加できるカフェ会。新しいつながりを見つけるきっかけに。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="schedule" id="schedule">
+      <div class="wrap">
+        <div class="schedule-head">
+          <div><div class="section-label">Schedule</div><h2>開催日程・お申し込み</h2></div>
+          <div class="schedule-note">各回定員12名 ／ 参加費：男性1,500円・女性1,000円</div>
+        </div>
+        <div id="events" class="events" aria-live="polite"></div>
+        <p class="schedule-note" style="margin-top:18px">※開催日程・受付状況は変更となる場合があります。</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap details">
+        <div><div class="section-label">Information</div><h2>開催概要</h2><p class="lead">日常の延長で参加できる、気軽なカフェ交流会です。</p></div>
+        <dl class="detail-list">
+          <div class="detail-row"><dt>対象年齢</dt><dd>20〜30代</dd></div>
+          <div class="detail-row"><dt>定員</dt><dd>各回12名</dd></div>
+          <div class="detail-row"><dt>参加費</dt><dd>男性 1,500円 ／ 女性 1,000円</dd></div>
+          <div class="detail-row"><dt>開催形式</dt><dd>着席形式のカフェ交流会</dd></div>
+          <div class="detail-row"><dt>お申し込み</dt><dd>Googleフォーム（事前申込制）</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="section-label" style="color:#cbd7c9">Join us</div>
+      <h2>新しいつながりを、ここから。</h2>
+      <p>まずは気軽に参加してみませんか。</p>
+      <a href="#schedule">開催日程を確認する</a>
+    </section>
+  </main>
+
+  <footer><div class="wrap"><span class="logo" style="color:var(--green)">nexus</span><span>© <span id="year"></span> nexus. All rights reserved.</span></div></footer>
+
+  <script>
+    /*
+      公開前に以下2つを設定してください。
+      FORM_URL: 共通のGoogleフォームURL
+      GAS_API_URL: 参加人数を返すGASウェブアプリURL（未設定でも申込ボタンは表示されます）
+    */
+    const FORM_URL = "ここにGoogleフォームURLを設定";
+    const GAS_API_URL = ""; // 例：https://script.google.com/macros/s/XXXXXXXX/exec
+    const CAPACITY = 12;
+    const EVENTS_TO_SHOW = 28;
+
+    const eventsEl = document.getElementById("events");
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function isWeekendOrHoliday(date) {
+      const day = date.getDay();
+      // 祝日は日本の祝日カレンダーAPI等で別途判定するか、HOLIDAYSに追加してください。
+      const key = date.toISOString().slice(0, 10);
+      return day === 0 || day === 6 || HOLIDAYS.has(key);
+    }
+    const HOLIDAYS = new Set([
+      // 必要に応じて "2026-12-23" の形式で祝日を追加
+    ]);
+
+    function dateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+    function buildEvents() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const rows = [];
+      for (let offset = 0; rows.length < EVENTS_TO_SHOW && offset < 120; offset++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + offset);
+        const key = dateKey(d);
+        // 12月31日は開催しない
+        if (d.getMonth() === 11 && d.getDate() === 31) continue;
+        const weekend = isWeekendOrHoliday(d);
+        const slots = weekend ? ["11:00〜12:00", "12:00〜13:00"] : ["18:30〜19:30", "19:30〜20:30"];
+        slots.forEach(time => rows.push({date:new Date(d), key, time}));
+      }
+      return rows.slice(0, EVENTS_TO_SHOW);
+    }
+
+    function formLink(event) {
+      if (!FORM_URL || FORM_URL.includes("ここにGoogleフォーム")) return "#";
+      // 共通フォームへ開催日時を引き継ぐ。フォーム側で事前入力URLを使う場合は entry ID に合わせて変更。
+      const url = new URL(FORM_URL);
+      url.searchParams.set("event_date", event.key);
+      url.searchParams.set("event_time", event.time);
+      return url.toString();
+    }
+
+    function renderEvents(counts = {}) {
+      const rows = buildEvents();
+      eventsEl.innerHTML = rows.map((event, i) => {
+        const count = Number.isFinite(Number(counts[event.key + "|" + event.time])) ? Number(counts[event.key + "|" + event.time]) : null;
+        const remaining = count === null ? null : Math.max(0, CAPACITY - count);
+        const full = remaining === 0;
+        const date = event.date;
+        const weekday = ["日","月","火","水","木","金","土"][date.getDay()];
+        const countText = count === null ? "参加状況はフォームでご確認ください" : (full ? "満席" : `現在 ${count}名参加 ／ 残り${remaining}席`);
+        const href = formLink(event);
+        return `<article class="event">
+          <div class="event-date"><b>${date.getDate()}</b><span>${date.getMonth()+1}月・${weekday}</span></div>
+          <div class="event-info"><strong>${event.time}</strong><small>定員 ${CAPACITY}名</small><span class="event-count">${countText}</span></div>
+          <button ${full ? "disabled" : ""} data-event="${i}">${full ? "受付終了" : "参加受付中"}</button>
+        </article>`;
+      }).join("");
+
+      eventsEl.querySelectorAll("button[data-event]").forEach(button => {
+        button.addEventListener("click", () => {
+          const event = rows[Number(button.dataset.event)];
+          const href = formLink(event);
+          if (href === "#") {
+            alert("GoogleフォームURLがまだ設定されていません。管理者にお問い合わせください。");
+            return;
+          }
+          window.open(href, "_blank", "noopener,noreferrer");
+        });
+      });
+    }
+
+    async function loadCounts() {
+      if (!GAS_API_URL) { renderEvents(); return; }
+      try {
+        const response = await fetch(GAS_API_URL, {cache:"no-store"});
+        if (!response.ok) throw new Error("参加人数を取得できませんでした");
+        const data = await response.json();
+        renderEvents(data.counts || data);
+      } catch (error) {
+        console.warn(error);
+        renderEvents();
+      }
+    }
+    loadCounts();
+  </script>
+</body>
+</html>
