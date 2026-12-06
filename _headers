@@ -1,0 +1,7 @@
+# Cloudflare Pages ヘッダー設定
+# *.pages.dev（本番・プレビュー）のURLを検索結果に出さない。正規URLは https://nexus-cafe.org/
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

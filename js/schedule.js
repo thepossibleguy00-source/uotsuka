@@ -19,7 +19,7 @@
     unknown: "参加状況はフォームでご確認ください",
     open: "参加受付中",
     full: "満席",
-    buttonOpen: "参加受付中",
+    buttonOpen: "申し込む",
     buttonClosed: "受付終了",
     formNotSet: "GoogleフォームURLがまだ設定されていません。管理者にお問い合わせください。",
   };
@@ -150,6 +150,11 @@
         window.open(href, "_blank", "noopener,noreferrer");
       });
     });
+
+    // 構造化データ（js/structured-data.js）へ表示中の開催枠を通知
+    document.dispatchEvent(new CustomEvent("nexus:schedule", {
+      detail: rows.map(event => ({ date: event.key, time: event.time, full: isFull(event) })),
+    }));
   }
 
   // GASの応答を検証し、想定外の値は捨てる

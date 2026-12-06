@@ -6,17 +6,19 @@
 ## ファイル構成
 
 ```
-index.html        ページ本体（HTML）
-css/style.css     スタイル
-js/config.js      ★設定ファイル（フォームURL・GAS URL・定員・表示文言）
-js/schedule.js    開催日程の生成・残席表示（通常は編集不要）
-gas/Code.gs       Google Apps Script（参加人数・祝日API）※サイトには不要
-assets/           画像などの素材置き場（写真は後日追加）
-robots.txt
-sitemap.xml
+index.html              ページ本体（<head> に SEO設定ブロック）
+css/style.css           スタイル
+js/config.js            ★設定ファイル（フォームURL・GAS URL・定員・表示文言・会場/イベントのSEO情報）
+js/schedule.js          開催日程の生成・受付状況表示（通常は編集不要）
+js/structured-data.js   開催イベントの構造化データ生成（通常は編集不要）
+gas/Code.gs             Google Apps Script（受付状況・祝日API）※サイトには不要
+assets/                 OGP画像・アイコン（写真は後日追加）
+favicon.ico
+robots.txt / sitemap.xml
+_headers                Cloudflare Pages用ヘッダー（*.pages.dev を検索対象外にする）
 ```
 
-運用で触るのは `js/config.js` と `gas/Code.gs` 冒頭の `CONFIG` だけです。
+運用で触るのは `js/config.js`、`gas/Code.gs` 冒頭の `CONFIG`、`index.html` の「SEO設定」ブロックだけです。
 
 ## 開催ルール
 
@@ -113,3 +115,36 @@ sitemap.xml
 2. このリポジトリを選択
 3. ビルド設定：フレームワーク「なし」、ビルドコマンド「空欄」、出力ディレクトリ「`/`」
 4. デプロイ後「カスタムドメイン」で `nexus-cafe.org` を追加
+
+## SEO
+
+| 項目 | 場所 |
+|---|---|
+| title / description / canonical / OGP / Xカード / favicon | `index.html` の `<head>`「SEO設定」ブロック |
+| OGP画像（1200×630） | `assets/ogp.jpg`（差し替え時は同じファイル名で上書き） |
+| 会場・イベント名・参加費（構造化データ） | `js/config.js` の `SEO` |
+| robots / sitemap | `robots.txt` / `sitemap.xml` |
+
+- 正規URLは `https://nexus-cafe.org/`（www なし・https）
+- 開催イベントの構造化データ（schema.org/Event）は、`js/config.js` の `SEO.VENUE` に会場名・住所を入力すると自動で出力されます。未入力の間は出力されません
+- 会場を入力したら [リッチリザルト テスト](https://search.google.com/test/rich-results) で `https://nexus-cafe.org/` を確認してください
+- OGP画像を差し替えたら、SNS側にキャッシュが残る場合があります
+
+### 正規URLへの統一（Cloudflare ダッシュボード）
+
+1. **www → www なし**：nexus-cafe.org のゾーン →「ルール → リダイレクトルール」で
+   ホスト名が `www.nexus-cafe.org` のリクエストを `https://nexus-cafe.org` へ 301 リダイレクト（パスとクエリを保持）。
+   www の DNS レコード（プロキシ有効）が必要です
+2. **http → https**：「SSL/TLS → エッジ証明書 → 常に HTTPS を使用」をオン
+3. **\*.pages.dev**：`_headers` で `noindex` を付けています。pages.dev からもリダイレクトしたい場合は
+   「一括リダイレクト」で `<プロジェクト名>.pages.dev` → `https://nexus-cafe.org` を設定
+
+## Google Search Console への登録
+
+1. https://search.google.com/search-console を開き「プロパティを追加」
+2. **ドメイン** を選び `nexus-cafe.org` を入力（www・http も含めてまとめて管理できます）
+3. 表示された TXT レコードを Cloudflare の「DNS → レコード」に追加（タイプ TXT、名前 `@`）
+4. Search Console に戻って「確認」（反映に数分〜数時間かかる場合があります）
+5. 左メニュー「サイトマップ」で `https://nexus-cafe.org/sitemap.xml` を送信
+6. 「URL 検査」で `https://nexus-cafe.org/` を入力 →「インデックス登録をリクエスト」
+7. 数日後、「ページ」「拡張（イベント）」のレポートでエラーがないか確認

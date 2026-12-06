@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /gas/
+Disallow: /README.md
 
 Sitemap: https://nexus-cafe.org/sitemap.xml

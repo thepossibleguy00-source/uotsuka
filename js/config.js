@@ -49,8 +49,34 @@ window.NEXUS_CONFIG = {
     unknown: "参加状況はフォームでご確認ください",  // GAS未設定・通信失敗時
     open: "参加受付中",   // 定員未満の枠（人数・残席数は表示しません）
     full: "満席",         // 定員に達した枠（申込ボタンは無効になります）
-    buttonOpen: "参加受付中",
+    buttonOpen: "申し込む",
     buttonClosed: "受付終了",
     formNotSet: "GoogleフォームURLがまだ設定されていません。管理者にお問い合わせください。",
+  },
+
+  // ---------------------------------------------------------
+  // SEO：開催イベントの構造化データ（Googleの検索結果向け）
+  // ※ タイトル・説明文・OGP画像は index.html の <head>「SEO設定」ブロックで設定します
+  // ---------------------------------------------------------
+  SEO: {
+    SITE_URL: "https://nexus-cafe.org/",
+    EVENT_NAME: "nexus カフェ交流会（20〜30代限定）",
+    EVENT_DESCRIPTION: "20〜30代限定、少人数・着席形式のカフェ交流会です。初参加やお一人での参加も歓迎しています。",
+    EVENT_IMAGE: "https://nexus-cafe.org/assets/ogp.jpg",
+    ORGANIZER_NAME: "nexus",
+    OFFERS: [
+      { name: "男性", price: 1500 },
+      { name: "女性", price: 1000 },
+    ],
+
+    // 会場情報。name・streetAddress・addressLocality がすべて入力されるまで、
+    // イベントの構造化データは出力されません（未確定の会場を検索エンジンに送らないため）。
+    VENUE: {
+      name: "",              // 例："カフェ〇〇 梅田店"
+      postalCode: "",        // 例："530-0000"
+      addressRegion: "大阪府",
+      addressLocality: "",   // 例："大阪市北区"
+      streetAddress: "",     // 例："〇〇町1-2-3 〇〇ビル2F"
+    },
   },
 };
