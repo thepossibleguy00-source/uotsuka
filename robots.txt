@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /gas/
+
+Sitemap: https://nexus-cafe.org/sitemap.xml
