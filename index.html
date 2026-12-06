@@ -182,80 +182,139 @@
   <footer><div class="wrap"><span class="logo" style="color:var(--green)">nexus</span><span>© <span id="year"></span> nexus. All rights reserved.</span></div></footer>
 
   <script>
-    /*
-      公開前に以下2つを設定してください。
-      FORM_URL: 共通のGoogleフォームURL
-      GAS_API_URL: 参加人数を返すGASウェブアプリURL（未設定でも申込ボタンは表示されます）
-    */
-    const FORM_URL = "ここにGoogleフォームURLを設定";
-    const GAS_API_URL = ""; // 例：https://script.google.com/macros/s/XXXXXXXX/exec
-    const CAPACITY = 12;
-    const EVENTS_TO_SHOW = 28;
+    /* =========================================================
+       設定（公開前・変更時はここだけ編集してください）
+       ========================================================= */
+    const CONFIG = {
+      // GoogleフォームのURL（「…/viewform」で終わるURL。forms.gle の短縮URLは事前入力に対応していません）
+      FORM_URL: "",
+
+      // 事前入力の設定。フォームの「事前入力したURLを取得」で確認できる entry.XXXX を設定してください。
+      // value には以下のプレースホルダーが使えます：
+      //   {date}   … 2026-12-28（日付型の質問に入れる場合はこの形式）
+      //   {dateJa} … 12月28日(月)
+      //   {time}   … 11:00〜12:00
+      //   {slot}   … 12月28日(月) 11:00〜12:00
+      // ※ ラジオボタン／プルダウンの質問に入れる場合、値は選択肢の文言と完全一致させてください。
+      // 例：[{ entry: "entry.1234567890", value: "{date}" }, { entry: "entry.2345678901", value: "{time}" }]
+      FORM_PREFILL: [],
+
+      // 参加人数・祝日を返すGASウェブアプリURL（例：https://script.google.com/macros/s/XXXXXXXX/exec）
+      // 未設定の場合、申込ボタンは表示されますが、残席表示と祝日判定は行われません。
+      GAS_API_URL: "",
+
+      CAPACITY: 12,
+      EVENTS_TO_SHOW: 28,
+    };
+
+    /* =========================================================
+       開催ルール
+       ========================================================= */
+    const WEEKDAY_SLOTS = ["18:30〜19:30", "19:30〜20:30"];
+    const HOLIDAY_SLOTS = ["11:00〜12:00", "12:00〜13:00"];
+    const WEEKDAY_LABELS = ["日","月","火","水","木","金","土"];
+    const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+    // 祝日（"YYYY-MM-DD"）。GASから取得したGoogleカレンダー「日本の祝日」で上書きされます。
+    let holidays = new Set();
+    let lastCounts = {};
 
     const eventsEl = document.getElementById("events");
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    function isWeekendOrHoliday(date) {
-      const day = date.getDay();
-      // 祝日は日本の祝日カレンダーAPI等で別途判定するか、HOLIDAYSに追加してください。
-      const key = date.toISOString().slice(0, 10);
-      return day === 0 || day === 6 || HOLIDAYS.has(key);
+    /*
+      日付はすべて「日本時間の暦日」として扱います。
+      閲覧者の端末のタイムゾーンに依存しないよう、Date の UTC 系メソッドを
+      「日本時間の年月日」を入れる器として使っています。
+    */
+    function jstToday() {
+      const jst = new Date(Date.now() + JST_OFFSET_MS);
+      return new Date(Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate()));
     }
-    const HOLIDAYS = new Set([
-      // 必要に応じて "2026-12-23" の形式で祝日を追加
-    ]);
-
     function dateKey(d) {
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`;
     }
+    function dateJa(d) {
+      return `${d.getUTCMonth()+1}月${d.getUTCDate()}日(${WEEKDAY_LABELS[d.getUTCDay()]})`;
+    }
+    // 開催枠の開始時刻（日本時間）を実時刻のミリ秒に変換
+    function slotStartMs(d, time) {
+      const [h, m] = time.split("〜")[0].split(":").map(Number);
+      return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m) - JST_OFFSET_MS;
+    }
+
+    function isClosedDay(d) {
+      // 12月31日は開催しない
+      return d.getUTCMonth() === 11 && d.getUTCDate() === 31;
+    }
+    function isWeekendOrHoliday(d) {
+      const day = d.getUTCDay();
+      const month = d.getUTCMonth();
+      const date = d.getUTCDate();
+      // 12月28〜30日は曜日にかかわらず土日祝扱い
+      if (month === 11 && date >= 28 && date <= 30) return true;
+      return day === 0 || day === 6 || holidays.has(dateKey(d));
+    }
+
     function buildEvents() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const now = Date.now();
+      const start = jstToday();
       const rows = [];
-      for (let offset = 0; rows.length < EVENTS_TO_SHOW && offset < 120; offset++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + offset);
-        const key = dateKey(d);
-        // 12月31日は開催しない
-        if (d.getMonth() === 11 && d.getDate() === 31) continue;
-        const weekend = isWeekendOrHoliday(d);
-        const slots = weekend ? ["11:00〜12:00", "12:00〜13:00"] : ["18:30〜19:30", "19:30〜20:30"];
-        slots.forEach(time => rows.push({date:new Date(d), key, time}));
+      for (let offset = 0; rows.length < CONFIG.EVENTS_TO_SHOW && offset < 120; offset++) {
+        const d = new Date(start.getTime() + offset * 86400000);
+        if (isClosedDay(d)) continue;
+        const slots = isWeekendOrHoliday(d) ? HOLIDAY_SLOTS : WEEKDAY_SLOTS;
+        slots.forEach(time => {
+          // 開始済みの枠は表示しない
+          if (slotStartMs(d, time) <= now) return;
+          rows.push({date:d, key:dateKey(d), time});
+        });
       }
-      return rows.slice(0, EVENTS_TO_SHOW);
+      return rows.slice(0, CONFIG.EVENTS_TO_SHOW);
     }
 
     function formLink(event) {
-      if (!FORM_URL || FORM_URL.includes("ここにGoogleフォーム")) return "#";
-      // 共通フォームへ開催日時を引き継ぐ。フォーム側で事前入力URLを使う場合は entry ID に合わせて変更。
-      const url = new URL(FORM_URL);
-      url.searchParams.set("event_date", event.key);
-      url.searchParams.set("event_time", event.time);
+      if (!CONFIG.FORM_URL) return null;
+      let url;
+      try { url = new URL(CONFIG.FORM_URL); } catch (e) { return null; }
+      const vars = {
+        date: event.key,
+        dateJa: dateJa(event.date),
+        time: event.time,
+        slot: `${dateJa(event.date)} ${event.time}`,
+      };
+      const fields = (CONFIG.FORM_PREFILL || []).filter(f => f && f.entry);
+      if (fields.length) {
+        url.searchParams.set("usp", "pp_url");
+        fields.forEach(f => {
+          const value = String(f.value || "").replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+          url.searchParams.set(f.entry, value);
+        });
+      }
       return url.toString();
     }
 
-    function renderEvents(counts = {}) {
+    function renderEvents(counts = lastCounts) {
       const rows = buildEvents();
       eventsEl.innerHTML = rows.map((event, i) => {
-        const count = Number.isFinite(Number(counts[event.key + "|" + event.time])) ? Number(counts[event.key + "|" + event.time]) : null;
-        const remaining = count === null ? null : Math.max(0, CAPACITY - count);
+        const raw = counts[event.key + "|" + event.time];
+        const count = raw !== undefined && raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : null;
+        const remaining = count === null ? null : Math.max(0, CONFIG.CAPACITY - count);
         const full = remaining === 0;
         const date = event.date;
-        const weekday = ["日","月","火","水","木","金","土"][date.getDay()];
+        const weekday = WEEKDAY_LABELS[date.getUTCDay()];
         const countText = count === null ? "参加状況はフォームでご確認ください" : (full ? "満席" : `現在 ${count}名参加 ／ 残り${remaining}席`);
-        const href = formLink(event);
         return `<article class="event">
-          <div class="event-date"><b>${date.getDate()}</b><span>${date.getMonth()+1}月・${weekday}</span></div>
-          <div class="event-info"><strong>${event.time}</strong><small>定員 ${CAPACITY}名</small><span class="event-count">${countText}</span></div>
+          <div class="event-date"><b>${date.getUTCDate()}</b><span>${date.getUTCMonth()+1}月・${weekday}</span></div>
+          <div class="event-info"><strong>${event.time}</strong><small>定員 ${CONFIG.CAPACITY}名</small><span class="event-count">${countText}</span></div>
           <button ${full ? "disabled" : ""} data-event="${i}">${full ? "受付終了" : "参加受付中"}</button>
         </article>`;
       }).join("");
 
       eventsEl.querySelectorAll("button[data-event]").forEach(button => {
         button.addEventListener("click", () => {
-          const event = rows[Number(button.dataset.event)];
-          const href = formLink(event);
-          if (href === "#") {
+          const href = formLink(rows[Number(button.dataset.event)]);
+          if (!href) {
             alert("GoogleフォームURLがまだ設定されていません。管理者にお問い合わせください。");
             return;
           }
@@ -264,19 +323,25 @@
       });
     }
 
-    async function loadCounts() {
-      if (!GAS_API_URL) { renderEvents(); return; }
+    async function loadData() {
+      if (!CONFIG.GAS_API_URL) { renderEvents(); return; }
       try {
-        const response = await fetch(GAS_API_URL, {cache:"no-store"});
-        if (!response.ok) throw new Error("参加人数を取得できませんでした");
+        const response = await fetch(CONFIG.GAS_API_URL, {cache:"no-store"});
+        if (!response.ok) throw new Error("参加状況を取得できませんでした");
         const data = await response.json();
-        renderEvents(data.counts || data);
+        // 想定形式：{ counts: { "2026-12-28|11:00〜12:00": 5, ... }, holidays: ["2027-01-01", ...] }
+        if (Array.isArray(data.holidays)) holidays = new Set(data.holidays);
+        lastCounts = data.counts || {};
+        renderEvents();
       } catch (error) {
         console.warn(error);
         renderEvents();
       }
     }
-    loadCounts();
+
+    loadData();
+    // ページを開いたままでも、開始時刻を過ぎた枠が消えるよう1分ごとに再描画
+    setInterval(() => renderEvents(), 60 * 1000);
   </script>
 </body>
 </html>
