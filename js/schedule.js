@@ -1,5 +1,5 @@
 /* =========================================================
-   nexus 開催日程・残席表示
+   nexus 開催日程・受付状況表示
    設定は js/config.js を編集してください（このファイルは通常変更不要）。
    ========================================================= */
 (function () {
@@ -17,8 +17,8 @@
   const DEFAULT_MESSAGES = {
     loading: "参加状況を確認中…",
     unknown: "参加状況はフォームでご確認ください",
+    open: "参加受付中",
     full: "満席",
-    count: "現在 {count}名参加 ／ 残り{remaining}席",
     buttonOpen: "参加受付中",
     buttonClosed: "受付終了",
     formNotSet: "GoogleフォームURLがまだ設定されていません。管理者にお問い合わせください。",
@@ -40,7 +40,7 @@
 
   const state = {
     status: "off",          // off: GAS未設定 / loading: 取得中 / ok: 取得成功 / error: 取得失敗
-    counts: {},             // { "2026-12-28|11:00〜12:00": 5 }
+    full: new Set(),        // 満席の枠 "2026-12-28|11:00〜12:00"
     holidays: new Set(),    // "YYYY-MM-DD"
   };
 
@@ -119,23 +119,19 @@
     return url.toString();
   }
 
-  // 参加人数（GAS取得成功時は未申込の枠を0名として扱う）
-  function countFor(event) {
-    if (state.status !== "ok") return null;
-    const v = state.counts[event.key + "|" + event.time];
-    return typeof v === "number" ? v : 0;
+  // 受付状況（GAS取得成功時のみ判定。人数・残席数は扱わない）
+  function isFull(event) {
+    return state.status === "ok" && state.full.has(event.key + "|" + event.time);
   }
 
   function renderEvents() {
     const rows = buildEvents();
     eventsEl.innerHTML = rows.map((event, i) => {
-      const count = countFor(event);
-      const remaining = count === null ? null : Math.max(0, CONFIG.CAPACITY - count);
-      const full = remaining === 0;
+      const full = isFull(event);
       const date = event.date;
       const weekday = WEEKDAY_LABELS[date.getUTCDay()];
       let countText;
-      if (count !== null) countText = full ? MSG.full : fill(MSG.count, { count, remaining });
+      if (state.status === "ok") countText = full ? MSG.full : MSG.open;
       else countText = state.status === "loading" ? MSG.loading : MSG.unknown;
       return `<article class="event">
           <div class="event-date"><b>${date.getUTCDate()}</b><span>${date.getUTCMonth() + 1}月・${weekday}</span></div>
@@ -157,17 +153,15 @@
   }
 
   // GASの応答を検証し、想定外の値は捨てる
+  // 想定形式：{ ok: true, full: ["2026-12-28|11:00〜12:00", ...], holidays: ["2027-01-01", ...] }
   function applyData(data) {
-    const counts = {};
-    const src = data && typeof data.counts === "object" && data.counts ? data.counts : {};
-    Object.keys(src).forEach(k => {
-      const n = Number(src[k]);
-      if (/^\d{4}-\d{2}-\d{2}\|/.test(k) && Number.isFinite(n) && n >= 0) counts[k] = Math.floor(n);
-    });
+    const full = Array.isArray(data && data.full)
+      ? data.full.filter(k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}\|/.test(k))
+      : [];
     const holidays = Array.isArray(data && data.holidays)
       ? data.holidays.filter(h => typeof h === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h))
       : [];
-    state.counts = counts;
+    state.full = new Set(full);
     state.holidays = new Set(holidays);
   }
 

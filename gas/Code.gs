@@ -2,8 +2,8 @@
  * nexus 参加人数・祝日API（Google Apps Script）
  *
  * Googleフォームの回答スプレッドシートを集計し、LPに
- *   { ok, updatedAt, counts: { "YYYY-MM-DD|HH:MM〜HH:MM": 人数 }, holidays: ["YYYY-MM-DD", ...] }
- * だけを返します。氏名・メールアドレス等の個人情報は返しません。
+ *   { ok, updatedAt, full: ["YYYY-MM-DD|HH:MM〜HH:MM", ...], holidays: ["YYYY-MM-DD", ...] }
+ * だけを返します。参加人数・残席数・個人情報は返しません（満席の枠の一覧のみ）。
  *
  * 設定は下の CONFIG だけを編集してください。
  */
@@ -19,7 +19,7 @@ const CONFIG = {
   // 回答が入るシート名（Googleフォーム連携時の既定は「フォームの回答 1」）
   SHEET_NAME: "フォームの回答 1",
 
-  // 各回の定員（LP側 js/config.js の CAPACITY と揃えてください）
+  // 各回の定員。参加人数がこの数以上の枠を「満席」としてLPに返します
   CAPACITY: 12,
 
   // --- 回答シートの列（1行目の見出し文字列と完全一致させてください） ---
@@ -80,9 +80,10 @@ const CACHE_KEY_HOLIDAYS = "nexus_holidays_v1";
    Webアプリ（LPから呼ばれる）
    ========================================================= */
 function doGet() {
-  const result = { ok: true, updatedAt: new Date().toISOString(), counts: {}, holidays: [] };
+  const result = { ok: true, updatedAt: new Date().toISOString(), full: [], holidays: [] };
   try {
-    result.counts = getCountsCached_();
+    const counts = getCountsCached_();
+    result.full = Object.keys(counts).filter(k => counts[k] >= CONFIG.CAPACITY).sort();
   } catch (err) {
     console.error("集計エラー: " + (err && err.stack || err));
     return json_({ ok: false, error: "集計に失敗しました" });
